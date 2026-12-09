@@ -37,56 +37,11 @@ export default defineConfig({
 });
 ```
 
-### Custom options
+### Options
 
-Configure parser selection, obfuscation, and statistics with the `parser`, `transformation`, and `debug` options:
+The setup above selects the recommended `m_` convention. Omitting parser settings keeps the existing `codeOnly` default. The plugin transforms file contents; it does not rename files or folders.
 
-```js
-import { defineConfig } from "vite";
-import { codefend } from "vite-plugin-codefend";
-
-export default defineConfig({
-  plugins: [
-    codefend({
-      parser: { name: "startWithMAndUnderscore" },
-      transformation: {
-        // Prefix for generated names.
-        prefix: "Ox",
-
-        // Explicit replacements for selected words.
-        static: [{ from: "predefined_secret", to: "123456" }],
-
-        // Words that should retain their original spelling.
-        ignore: ["node_modules"],
-
-        // Optional names to use before generating prefixed names.
-        pool: ["QueenOfHeart"],
-      },
-      debug: {
-        // Display statistics for transformed words.
-        stats: true,
-      },
-    }),
-  ],
-});
-```
-
-`transformation.ignore` contains words to preserve, not file paths or module filters. Statistics are enabled by default; use `debug: { stats: false }` to disable them.
-
-### Parser selection
-
-`parser.name` accepts these two presets:
-
-| Name                      | Selection                                                             |
-| ------------------------- | --------------------------------------------------------------------- |
-| `startWithMAndUnderscore` | Recommended for new projects: explicitly marked `m_` names.           |
-| `codeOnly`                | The existing broader underscore naming rule; retained as the default. |
-
-We recommend `startWithMAndUnderscore` because narrower selection helps leave unrelated names such as `external_value` and `LED_BUILTIN` unchanged. Use lowercase `m_`, followed by an ASCII letter and then letters or digits. For example, `m_Total` and `m_value2` are selected; `m_2total` and `m_total_amount` are excluded.
-
-Omitting `parser`, using `parser: {}`, or selecting `codeOnly` preserves the existing selection behavior. Custom regex lists and other core presets are not accepted by this plugin. Explicit static mappings still apply to their configured literal keys.
-
-CLI settings for source copying and file/folder renaming are separate. See [parser presets](https://codefend.github.io/docs/advanced-usage/parser/presets) and the [configuration reference](https://codefend.github.io/docs/references/configuration).
+See the [Vite guide](https://codefend.github.io/docs/examples/vite) for supported options and build behavior, and the [configuration reference](https://codefend.github.io/docs/references/configuration) for transformation and debug settings.
 
 ### Naming convention
 
@@ -110,19 +65,17 @@ function Ox0(Ox1, Ox2) {
 console.log(Ox0(2, 3));
 ```
 
-Both versions print `5`. Generated names can vary with the input and build order. See the [code naming conventions](https://codefend.github.io/docs/basic-usage/naming-conventions/code-naming-convention) for other supported prefixes.
+Both versions print `5`. Generated names can vary. See the [naming rules](https://codefend.github.io/docs/basic-usage/naming-conventions/code-naming-convention) for the full convention.
 
-Codefend matches source text, so replacements can also affect strings and property names. Keep public exports, framework APIs, and external data contracts stable with `transformation.ignore`, and test the built application. Test custom pools across all modules before adopting them.
+Keep public exports, framework APIs, and external data contracts unchanged, and test the built application.
 
 ## Migrate an existing project with AI
 
-Use the [AI migration prompt](https://codefend.github.io/docs/basic-usage/naming-conventions/ai-assisted-migration) to adapt an existing project's internal variables, functions, classes, parameters, and members to Codefend's naming conventions. The guide provides a copyable prompt that asks your coding assistant to update references, preserve external interfaces and data keys, and test both the renamed source and the Codefend output.
+Use the [copyable AI migration prompt](https://codefend.github.io/docs/basic-usage/naming-conventions/ai-assisted-migration) to help your coding assistant adopt the naming convention.
 
 ## Build behavior
 
-The plugin runs automatically during `vite build` and applies after framework transforms. The development server and HMR retain their usual behavior; no conditional plugin configuration is needed.
-
-It transforms the module text supplied by Vite and preserves Vite's internal helper modules, generated asset and preload markers, and the Rolldown runtime module. It does not provide a separate HTML or CSS asset transformation step.
+The plugin runs during `vite build`, after framework transforms. Development and HMR are unchanged.
 
 Build with your usual project command, or run:
 
